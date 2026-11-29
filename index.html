@@ -1,322 +1,344 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sorteio de Bingo</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sorteador de Bingo B-I-N-G-O</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
+      background-color: #f0f2f5;
+      color: #1c1e21;
       margin: 0;
-      padding: clamp(10px, 3vw, 24px);
-      background: #f4f6f9;
-      color: #1f2937;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 820px;
-      background: #ffffff;
-      padding: clamp(16px, 4vw, 28px);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      text-align: center;
-      align-self: flex-start;
-    }
-
-    h1 {
-      margin-top: 0;
-      margin-bottom: clamp(14px, 3vw, 20px);
-      font-size: clamp(22px, 5vw, 30px);
-    }
-
-    .bola-atual {
-      width: clamp(105px, 24vw, 130px);
-      height: clamp(105px, 24vw, 130px);
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: #2563eb;
-      color: #ffffff;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.2);
     }
-
-    .bola-letra {
-      font-size: clamp(20px, 4.5vw, 26px);
-      line-height: 1;
-      opacity: 0.9;
-    }
-
-    .bola-numero {
-      font-size: clamp(36px, 8vw, 46px);
-      line-height: 1.1;
-    }
-
-    .status {
-      margin-bottom: 16px;
-      font-size: clamp(14px, 3.5vw, 15px);
-      color: #4b5563;
-    }
-
-    .acoes {
+    h1 { color: #1a73e8; margin-bottom: 10px; }
+    .container {
       display: flex;
-      gap: 8px;
-      justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 22px;
+      gap: 24px;
+      max-width: 1100px;
+      width: 100%;
+      justify-content: center;
     }
-
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    /* Painel de Sorteio */
+    .draw-panel {
+      flex: 1;
+      min-width: 300px;
+      max-width: 380px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ball {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff5252, #b71c1c);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+      box-shadow: 0 8px 16px rgba(183, 28, 28, 0.3);
+      transition: transform 0.2s;
+    }
+    .ball.pop { transform: scale(1.1); }
+    .ball-letter { font-size: 2rem; font-weight: bold; line-height: 1; }
+    .ball-number { font-size: 3.5rem; font-weight: 800; line-height: 1; }
+    .controls { display: flex; gap: 10px; width: 100%; }
     button {
-      padding: 8px 16px;
-      font-size: 14px;
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1rem;
       font-weight: bold;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-      touch-action: manipulation;
+      transition: background 0.2s;
     }
+    .btn-draw { background-color: #1a73e8; color: white; }
+    .btn-draw:hover { background-color: #1557b0; }
+    .btn-draw:disabled { background-color: #9aa0a6; cursor: not-allowed; }
+    .btn-reset { background-color: #e4e6eb; color: #333; }
+    .btn-reset:hover { background-color: #d8dadf; }
+    .status { margin-top: 15px; font-size: 0.95rem; color: #5f6368; }
 
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button:hover:not(:disabled) {
-      opacity: 0.9;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    #btnSortear {
-      background: #16a34a;
-      color: #ffffff;
-    }
-
-    #btnReiniciar {
-      background: #e5e7eb;
-      color: #111827;
-    }
-
-    .painel-bingo {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: left;
-    }
-
-    .linha-letra {
-      display: grid;
-      grid-template-columns: 44px 1fr;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .cabecalho-letra {
-      min-height: 38px;
-      background: #1d4ed8;
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: bold;
-      border-radius: 6px;
+    /* Quadro Geral (1 a 75) */
+    .board-panel { flex: 2; min-width: 320px; }
+    .bingo-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      margin-bottom: 8px;
+      gap: 6px;
     }
-
-    .numeros-linha {
+    .row-letter {
+      width: 38px;
+      height: 38px;
+      background-color: #1a73e8;
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .numbers-grid {
       display: grid;
       grid-template-columns: repeat(15, 1fr);
-      gap: 5px;
+      gap: 4px;
+      width: 100%;
     }
-
-    .num-item {
-      padding: 10px 2px;
-      border-radius: 6px;
-      background: #f3f4f6;
-      color: #6b7280;
-      font-weight: bold;
-      font-size: 13px;
+    .num-cell {
+      aspect-ratio: 1;
       display: flex;
-      align-items: center;
       justify-content: center;
+      align-items: center;
+      background-color: #f1f3f4;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #5f6368;
+    }
+    .num-cell.drawn {
+      background-color: #34a853;
+      color: white;
+      font-weight: bold;
+    }
+    .num-cell.last-drawn {
+      background-color: #ea4335;
+      color: white;
+      box-shadow: 0 0 0 2px #fce8e6;
     }
 
-    .num-item.sorteado {
-      background: #dbeafe;
-      color: #1d4ed8;
-      border: 1px solid #93c5fd;
+    /* Cartela Exemplo */
+    .ticket-panel {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
     }
-
-    .num-item.ultimo {
-      background: #2563eb;
-      color: #ffffff;
-      border-color: #1d4ed8;
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
     }
-
-    /* Tablets */
-    @media (max-width: 720px) {
-      .numeros-linha {
-        grid-template-columns: repeat(5, 1fr);
-      }
+    .ticket-header {
+      background-color: #1a73e8;
+      color: white;
+      font-weight: bold;
+      padding: 10px 0;
+      border-radius: 6px;
+      font-size: 1.2rem;
     }
-
-    /* Celulares */
-    @media (max-width: 460px) {
-      .linha-letra {
-        grid-template-columns: 1fr;
-        gap: 6px;
-        background: #f9fafb;
-        padding: 8px;
-        border-radius: 8px;
-        border: 1px solid #e5e7eb;
-      }
-
-      .cabecalho-letra {
-        min-height: 32px;
-        font-size: 17px;
-      }
-
-      .numeros-linha {
-        grid-template-columns: repeat(5, 1fr);
-        gap: 6px;
-      }
-
-      .num-item {
-        padding: 9px 0;
-        font-size: 14px;
-      }
-
-      button {
-        padding: 7px 14px;
-        font-size: 13px;
-      }
+    .ticket-cell {
+      aspect-ratio: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #dadce0;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ticket-cell.marked {
+      background-color: #fbbc04;
+      border-color: #f29900;
+      color: #202124;
+    }
+    .ticket-cell.free {
+      background-color: #e8f0fe;
+      border-color: #1a73e8;
+      color: #1a73e8;
+      font-size: 0.85rem;
+    }
+    @media (max-width: 650px) {
+      .numbers-grid { grid-template-columns: repeat(5, 1fr); }
     }
   </style>
 </head>
 <body>
+
+  <h1>🎱 Sorteador de Bingo</h1>
+
   <div class="container">
-    <h1>Sorteio de Bingo</h1>
-
-    <div class="bola-atual">
-      <span id="bolaLetra" class="bola-letra">-</span>
-      <span id="bolaNumero" class="bola-numero">--</span>
+    <!-- Painel do Sorteio -->
+    <div class="card draw-panel">
+      <div class="ball" id="currentBall">
+        <span class="ball-letter" id="ballLetter">-</span>
+        <span class="ball-number" id="ballNumber">--</span>
+      </div>
+      <div class="controls">
+        <button class="btn-draw" id="drawBtn" onclick="sortearNumero()">Sortear Número</button>
+        <button class="btn-reset" onclick="reiniciarJogo()">Reiniciar</button>
+      </div>
+      <div class="status" id="statusText">Restam 75 números</div>
     </div>
 
-    <div id="status" class="status">0 de 75 números sorteados</div>
-
-    <div class="acoes">
-      <button id="btnSortear" onclick="sortearNumero()">Sortear Número</button>
-      <button id="btnReiniciar" onclick="reiniciarJogo()">Reiniciar</button>
+    <!-- Quadro de Conferência -->
+    <div class="card board-panel">
+      <h3 style="margin-top: 0;">Quadro Geral</h3>
+      <div id="boardContainer"></div>
     </div>
 
-    <div id="painelBingo" class="painel-bingo"></div>
+    <!-- Cartela Individual -->
+    <div class="card ticket-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0;">Sua Cartela</h3>
+        <button class="btn-reset" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.85rem;" onclick="gerarCartela()">Nova Cartela</button>
+      </div>
+      <div class="ticket-grid" id="ticketGrid"></div>
+    </div>
   </div>
 
   <script>
-    const COLUNAS = [
-      { letra: "B", inicio: 1, fim: 15 },
-      { letra: "I", inicio: 16, fim: 30 },
-      { letra: "N", inicio: 31, fim: 45 },
-      { letra: "G", inicio: 46, fim: 60 },
-      { letra: "O", inicio: 61, fim: 75 }
+    const faixas = [
+      { letra: 'B', min: 1, max: 15 },
+      { letra: 'I', min: 16, max: 30 },
+      { letra: 'N', min: 31, max: 45 },
+      { letra: 'G', min: 46, max: 60 },
+      { letra: 'O', min: 61, max: 75 }
     ];
 
-    const TOTAL_NUMEROS = 75;
     let disponiveis = [];
     let sorteados = [];
 
-    const bolaLetraEl = document.getElementById("bolaLetra");
-    const bolaNumeroEl = document.getElementById("bolaNumero");
-    const statusEl = document.getElementById("status");
-    const btnSortearEl = document.getElementById("btnSortear");
-    const painelBingoEl = document.getElementById("painelBingo");
-
-    function obterLetra(numero) {
-      const coluna = COLUNAS.find((c) => numero >= c.inicio && numero <= c.fim);
-      return coluna ? coluna.letra : "";
+    function getLetra(numero) {
+      return faixas.find(f => numero >= f.min && numero <= f.max).letra;
     }
 
-    function criarPainel() {
-      painelBingoEl.innerHTML = "";
+    function montarQuadro() {
+      const container = document.getElementById('boardContainer');
+      container.innerHTML = '';
 
-      COLUNAS.forEach((coluna) => {
-        const linha = document.createElement("div");
-        linha.className = "linha-letra";
+      faixas.forEach(faixa => {
+        const row = document.createElement('div');
+        row.className = 'bingo-row';
 
-        const cabecalho = document.createElement("div");
-        cabecalho.className = "cabecalho-letra";
-        cabecalho.textContent = coluna.letra;
+        const letterDiv = document.createElement('div');
+        letterDiv.className = 'row-letter';
+        letterDiv.textContent = faixa.letra;
+        row.appendChild(letterDiv);
 
-        const gradeNumeros = document.createElement("div");
-        gradeNumeros.className = "numeros-linha";
+        const grid = document.createElement('div');
+        grid.className = 'numbers-grid';
 
-        for (let i = coluna.inicio; i <= coluna.fim; i++) {
-          const item = document.createElement("div");
-          item.className = "num-item";
-          item.id = `num-${i}`;
-          item.textContent = i;
-          gradeNumeros.appendChild(item);
+        for (let i = faixa.min; i <= faixa.max; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'num-cell';
+          cell.id = `cell-${i}`;
+          cell.textContent = i;
+          grid.appendChild(cell);
         }
 
-        linha.appendChild(cabecalho);
-        linha.appendChild(gradeNumeros);
-        painelBingoEl.appendChild(linha);
+        row.appendChild(grid);
+        container.appendChild(row);
       });
-    }
-
-    function reiniciarJogo() {
-      disponiveis = Array.from({ length: TOTAL_NUMEROS }, (_, i) => i + 1);
-      sorteados = [];
-      bolaLetraEl.textContent = "-";
-      bolaNumeroEl.textContent = "--";
-      statusEl.textContent = `0 de ${TOTAL_NUMEROS} números sorteados`;
-      btnSortearEl.disabled = false;
-      criarPainel();
     }
 
     function sortearNumero() {
       if (disponiveis.length === 0) return;
 
-      const indiceAleatorio = Math.floor(Math.random() * disponiveis.length);
-      const numeroSorteado = disponiveis.splice(indiceAleatorio, 1)[0];
-      const letraSorteada = obterLetra(numeroSorteado);
+      const idx = Math.floor(Math.random() * disponiveis.length);
+      const numero = disponiveis.splice(idx, 1)[0];
+      const letra = getLetra(numero);
 
-      sorteados.push(numeroSorteado);
-
-      bolaLetraEl.textContent = letraSorteada;
-      bolaNumeroEl.textContent = numeroSorteado;
-      statusEl.textContent = `${sorteados.length} de ${TOTAL_NUMEROS} números sorteados`;
-
-      document.querySelectorAll(".num-item.ultimo").forEach((el) => {
-        el.classList.remove("ultimo");
-      });
-
-      const elAtual = document.getElementById(`num-${numeroSorteado}`);
-      if (elAtual) {
-        elAtual.classList.add("sorteado", "ultimo");
+      if (sorteados.length > 0) {
+        const anterior = sorteados[sorteados.length - 1];
+        document.getElementById(`cell-${anterior}`).classList.remove('last-drawn');
       }
 
+      sorteados.push(numero);
+
+      // Atualiza bola principal
+      const ball = document.getElementById('currentBall');
+      document.getElementById('ballLetter').textContent = letra;
+      document.getElementById('ballNumber').textContent = numero;
+      ball.classList.remove('pop');
+      void ball.offsetWidth;
+      ball.classList.add('pop');
+
+      // Marca no quadro
+      const cell = document.getElementById(`cell-${numero}`);
+      cell.classList.add('drawn', 'last-drawn');
+
+      // Atualiza status
+      document.getElementById('statusText').textContent = 
+        `Sorteados: ${sorteados.length} | Restam: ${disponiveis.length}`;
+
       if (disponiveis.length === 0) {
-        btnSortearEl.disabled = true;
-        statusEl.textContent = `Todos os ${TOTAL_NUMEROS} números foram sorteados!`;
+        document.getElementById('drawBtn').disabled = true;
+        document.getElementById('statusText').textContent = 'Todos os 75 números foram sorteados!';
       }
     }
 
+    function gerarCartela() {
+      const grid = document.getElementById('ticketGrid');
+      grid.innerHTML = '';
+
+      // Cabeçalho B I N G O
+      faixas.forEach(f => {
+        const header = document.createElement('div');
+        header.className = 'ticket-header';
+        header.textContent = f.letra;
+        grid.appendChild(header);
+      });
+
+      // Sorteia 5 números por coluna (4 na coluna N)
+      const colunas = faixas.map(f => {
+        const pool = [];
+        for (let i = f.min; i <= f.max; i++) pool.push(i);
+        pool.sort(() => Math.random() - 0.5);
+        return pool.slice(0, 5);
+      });
+
+      // Preenche as 5 linhas
+      for (let linha = 0; linha < 5; linha++) {
+        for (let col = 0; col < 5; col++) {
+          const cell = document.createElement('div');
+          cell.className = 'ticket-cell';
+
+          // Espaço livre no meio (linha 2, coluna 2 -> letra N)
+          if (linha === 2 && col === 2) {
+            cell.classList.add('free', 'marked');
+            cell.textContent = 'LIVRE';
+          } else {
+            cell.textContent = colunas[col][linha];
+            cell.onclick = () => cell.classList.toggle('marked');
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function reiniciarJogo() {
+      disponiveis = Array.from({ length: 75 }, (_, i) => i + 1);
+      sorteados = [];
+      document.getElementById('ballLetter').textContent = '-';
+      document.getElementById('ballNumber').textContent = '--';
+      document.getElementById('drawBtn').disabled = false;
+      document.getElementById('statusText').textContent = 'Restam 75 números';
+      montarQuadro();
+    }
+
+    // Inicializa
     reiniciarJogo();
+    gerarCartela();
   </script>
 </body>
 </html>
