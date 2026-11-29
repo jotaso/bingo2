@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora DC</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 320px;
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .resultado-box {
+            background-color: #eef5ff;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #cce0ff;
+        }
+        .resultado-label {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        #resultado {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0056b3;
+        }
+        .erro {
+            color: #d9534f !important;
+            font-size: 16px !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Calculadora DC</h2>
+    
+    <div class="input-group">
+        <label for="dc">Valor de DC:</label>
+        <input type="number" id="dc" placeholder="Digite o valor (mín. 80)" step="any" oninput="calcular()">
+    </div>
+
+    <div class="resultado-box">
+        <div class="resultado-label">Resultado:</div>
+        <div id="resultado">0,00%</div>
+    </div>
+</div>
+
+<script>
+    function calcular() {
+        const inputDc = document.getElementById('dc').value;
+        const displayResultado = document.getElementById('resultado');
+
+        // Se o campo estiver vazio, zera o resultado
+        if (inputDc === '') {
+            displayResultado.textContent = '0,00%';
+            displayResultado.classList.remove('erro');
+            return;
+        }
+
+        const dc = parseFloat(inputDc);
+
+        // Evita erro matemático (NaN) ao elevar número negativo à potência 1.2
+        if (dc < 80) {
+            displayResultado.textContent = 'DC deve ser ≥ 80';
+            displayResultado.classList.add('erro');
+            return;
+        }
+
+        displayResultado.classList.remove('erro');
+
+        // Fórmula: [((dc - 80) * 5)^1.2 / 251.04] * 100
+        const base = (dc - 80) * 5;
+        const potencia = Math.pow(base, 1.2);
+        const resultado = (potencia / 251.04) * 100;
+
+        // Formata o resultado para o padrão brasileiro (vírgula e 2 casas decimais)
+        displayResultado.textContent = resultado.toLocaleString('pt-BR', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        }) + '%';
+    }
+</script>
+
+</body>
+</html>
