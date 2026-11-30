@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC com Tabela</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+        h1 {
+            text-align: center;
+            color: #333333;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555555;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            display: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #333333;
+            font-weight: 600;
+        }
+        tr.destaque {
+            font-weight: bold;
+            background-color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora de IMC</h1>
+    <div class="input-group">
+        <label for="peso">Peso (kg)</label>
+        <input type="number" id="peso" placeholder="Ex: 70.5" step="0.1" min="1">
+    </div>
+    <div class="input-group">
+        <label for="altura">Altura (m)</label>
+        <input type="number" id="altura" placeholder="Ex: 1.75" step="0.01" min="0.5">
+    </div>
+    <button onclick="calcularIMC()">Calcular</button>
+    
+    <div id="resultado"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>IMC (kg/m²)</th>
+                <th>Classificação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr id="faixa-1">
+                <td>Menor que 18,5</td>
+                <td>Abaixo do peso</td>
+            </tr>
+            <tr id="faixa-2">
+                <td>18,5 a 24,9</td>
+                <td>Peso normal</td>
+            </tr>
+            <tr id="faixa-3">
+                <td>25,0 a 29,9</td>
+                <td>Sobrepeso</td>
+            </tr>
+            <tr id="faixa-4">
+                <td>30,0 a 34,9</td>
+                <td>Obesidade Grau I</td>
+            </tr>
+            <tr id="faixa-5">
+                <td>35,0 a 39,9</td>
+                <td>Obesidade Grau II</td>
+            </tr>
+            <tr id="faixa-6">
+                <td>40,0 ou mais</td>
+                <td>Obesidade Grau III</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function calcularIMC() {
+        const peso = parseFloat(document.getElementById('peso').value);
+        const altura = parseFloat(document.getElementById('altura').value);
+        const resultadoDiv = document.getElementById('resultado');
+
+        if (!peso || !altura || peso <= 0 || altura <= 0) {
+            alert('Por favor, insira valores válidos para peso e altura.');
+            return;
+        }
+
+        // Remove destaques anteriores da tabela
+        for (let i = 1; i <= 6; i++) {
+            const linha = document.getElementById('faixa-' + i);
+            linha.classList.remove('destaque');
+            linha.style.backgroundColor = '';
+        }
+
+        const imc = peso / (altura * altura);
+        let classificacao = '';
+        let corFundo = '';
+        let faixaId = '';
+
+        if (imc < 18.5) {
+            classificacao = 'Abaixo do peso';
+            corFundo = '#fff3cd';
+            faixaId = 'faixa-1';
+        } else if (imc < 25) {
+            classificacao = 'Peso normal';
+            corFundo = '#d4edda';
+            faixaId = 'faixa-2';
+        } else if (imc < 30) {
+            classificacao = 'Sobrepeso';
+            corFundo = '#fff3cd';
+            faixaId = 'faixa-3';
+        } else if (imc < 35) {
+            classificacao = 'Obesidade Grau I';
+            corFundo = '#f8d7da';
+            faixaId = 'faixa-4';
+        } else if (imc < 40) {
+            classificacao = 'Obesidade Grau II';
+            corFundo = '#f8d7da';
+            faixaId = 'faixa-5';
+        } else {
+            classificacao = 'Obesidade Grau III';
+            corFundo = '#f8d7da';
+            faixaId = 'faixa-6';
+        }
+
+        // Atualiza a caixa de resultado
+        resultadoDiv.style.display = 'block';
+        resultadoDiv.style.backgroundColor = corFundo;
+        resultadoDiv.style.color = '#333';
+        resultadoDiv.innerHTML = `Seu IMC é <strong>${imc.toFixed(2)} kg/m²</strong><br>Classificação: <strong>${classificacao}</strong>`;
+
+        // Destaca a linha correspondente na tabela
+        const linhaAtiva = document.getElementById(faixaId);
+        linhaAtiva.classList.add('destaque');
+        linhaAtiva.style.backgroundColor = corFundo;
+    }
+</script>
+
+</body>
+</html>
