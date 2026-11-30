@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Ferramentas</title>
+    <!-- Biblioteca de ícones (figuras) gratuitos -->
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #1a202c;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 960px;
+            width: 100%;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #2d3748;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .card i {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.25rem;
+        }
+        .card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        /* Cores específicas para cada ícone */
+        .imc i { color: #38a169; }
+        .calc i { color: #3182ce; }
+        .cotacao i { color: #d69e2e; }
+        .site i { color: #805ad5; }
+    </style>
+</head>
+<body>
+
+    <h1>Acesso Rápido</h1>
+
+    <div class="container">
+        <!-- Link 1: IMC -->
+        <a href="imc.html" class="card imc">
+            <i class="fa-solid fa-weight-scale"></i>
+            <h2>Cálculo de IMC</h2>
+            <p>Verifique seu Índice de Massa Corporal</p>
+        </a>
+
+        <!-- Link 2: Calculadora -->
+        <a href="calculadora.html" class="card calc">
+            <i class="fa-solid fa-calculator"></i>
+            <h2>Calculadora</h2>
+            <p>Operações matemáticas rápidas</p>
+        </a>
+
+        <!-- Link 3: Cotação -->
+        <a href="cotacao.html" class="card cotacao">
+            <i class="fa-solid fa-coins"></i>
+            <h2>Cotação</h2>
+            <p>Acompanhe valores de moedas</p>
+        </a>
+
+        <!-- Link 4: Site Principal -->
+        <a href="https://seusite.com.br" target="_blank" class="card site">
+            <i class="fa-solid fa-globe"></i>
+            <h2>Meu Site</h2>
+            <p>Acesse a página principal</p>
+        </a>
+    </div>
+
+</body>
+</html>
