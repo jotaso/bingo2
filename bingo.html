@@ -3,108 +3,148 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bingo 1 a 75</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteador de Bingo</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
-  margin: 0;
-  padding: 20px;
-  background: #10152b;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+    margin: 0;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    background: #14213d;
+    color: white;
+    text-align: center;
 }
 
 h1 {
-  color: #ffd43b;
-  font-size: 40px;
+    font-size: 38px;
+    margin: 15px 0 20px;
 }
 
-.letras {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 20px auto;
+.resultado {
+    margin: 25px auto;
 }
 
-.letras span {
-  width: 55px;
-  padding: 10px 0;
-  border-radius: 10px;
-  font-size: 32px;
-  font-weight: bold;
-  background: #26345b;
+#letraAtual {
+    font-size: 65px;
+    font-weight: bold;
+    margin: 20px;
+    color: #ffcc00;
 }
 
-#letra {
-  color: #8be9fd;
-  font-size: 25px;
-}
-
-#resultado {
-  font-size: 90px;
-  font-weight: bold;
-  color: #ffd43b;
-  margin: 15px;
+#contador {
+    font-size: 20px;
+    margin: 15px;
 }
 
 button {
-  padding: 16px 25px;
-  margin: 8px;
-  border: none;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
+    padding: 15px 25px;
+    margin: 8px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 .sortear {
-  background: #00c878;
-  color: white;
+    background: #ffcc00;
+    color: #14213d;
 }
 
-.resetar {
-  background: #e63946;
-  color: white;
+.reiniciar {
+    background: #e63946;
+    color: white;
 }
 
-#painel {
-  display: grid;
-  grid-template-columns: repeat(15, 1fr);
-  gap: 5px;
-  max-width: 850px;
-  margin: 25px auto;
+button:hover {
+    opacity: 0.85;
+}
+
+.bingo {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    max-width: 750px;
+    margin: 25px auto;
+}
+
+.coluna {
+    background: white;
+    color: #14213d;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.letra {
+    padding: 12px 2px;
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.B { background: #e63946; }
+.I { background: #457b9d; }
+.N { background: #2a9d8f; }
+.G { background: #f4a261; }
+.O { background: #8e44ad; }
+
+.numeros {
+    display: grid;
+    gap: 5px;
+    padding: 7px;
 }
 
 .numero {
-  background: #26345b;
-  padding: 10px 2px;
-  border-radius: 6px;
-  font-size: 15px;
+    padding: 9px 2px;
+    border-radius: 6px;
+    background: #e9ecef;
+    color: #555;
+    font-size: 18px;
+    font-weight: bold;
 }
 
-.sorteado {
-  background: #00c878;
-  color: #10152b;
-  font-weight: bold;
+.numero.sorteado {
+    background: #ffcc00;
+    color: #000;
+    box-shadow: 0 0 5px #ffcc00;
 }
 
-footer {
-  margin-top: 35px;
-  padding: 20px;
-  color: #ffd43b;
-  font-size: 28px;
-  font-weight: bold;
-}
+@media (max-width: 500px) {
+    body {
+        padding: 7px;
+    }
 
-@media(max-width: 500px) {
-  #painel {
-    grid-template-columns: repeat(10, 1fr);
-  }
-  h1 { font-size: 30px; }
-  #resultado { font-size: 70px; }
+    h1 {
+        font-size: 28px;
+    }
+
+    #letraAtual {
+        font-size: 50px;
+    }
+
+    .bingo {
+        gap: 4px;
+    }
+
+    .numeros {
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .numero {
+        font-size: 14px;
+        padding: 8px 1px;
+    }
+
+    button {
+        padding: 13px 16px;
+        font-size: 15px;
+    }
 }
 </style>
 </head>
@@ -113,99 +153,145 @@ footer {
 
 <h1>🎱 BINGO 🎱</h1>
 
-<div class="letras">
-  <span>B</span>
-  <span>I</span>
-  <span>N</span>
-  <span>G</span>
-  <span>O</span>
+<div class="resultado">
+
+    <div id="letraAtual">
+        AGUARDANDO SORTEIO
+    </div>
+
+    <div id="contador">
+        Sorteados: 0 / 75
+    </div>
+
 </div>
 
-<div id="letra">PREPARE-SE!</div>
-<div id="resultado">---</div>
-
 <button class="sortear" onclick="sortear()">
-  🎲 SORTEAR NÚMERO
+    🎲 SORTEAR NÚMERO
 </button>
 
-<button class="resetar" onclick="reiniciar()">
-  ↻ REINICIAR
+<button class="reiniciar" onclick="reiniciar()">
+    ↻ REINICIAR
 </button>
 
-<h2>SORTEADOS: <span id="quantidade">0</span>/75</h2>
-
-<div id="painel"></div>
-
-<footer>🍀 BOA SORTE! 🍀</footer>
+<div class="bingo" id="cartela"></div>
 
 <script>
-let numeros = [];
 
-function criarPainel() {
-  const painel = document.getElementById("painel");
-  painel.innerHTML = "";
+const colunas = [
+    { letra: "B", inicio: 1, fim: 15 },
+    { letra: "I", inicio: 16, fim: 30 },
+    { letra: "N", inicio: 31, fim: 45 },
+    { letra: "G", inicio: 46, fim: 60 },
+    { letra: "O", inicio: 61, fim: 75 }
+];
 
-  for(let i = 1; i <= 75; i++) {
-    let div = document.createElement("div");
-    div.className = "numero";
-    div.id = "n" + i;
-    div.textContent = i;
-    painel.appendChild(div);
-  }
+let sorteados = [];
+
+function criarCartela() {
+
+    const cartela = document.getElementById("cartela");
+
+    cartela.innerHTML = "";
+
+    colunas.forEach(coluna => {
+
+        const div = document.createElement("div");
+
+        div.className = "coluna";
+
+        div.innerHTML = `
+            <div class="letra ${coluna.letra}">
+                ${coluna.letra}
+            </div>
+
+            <div class="numeros">
+
+                ${Array.from(
+                    { length: 15 },
+                    (_, i) => coluna.inicio + i
+                ).map(numero => `
+                    <div class="numero" id="n${numero}">
+                        ${numero}
+                    </div>
+                `).join("")}
+
+            </div>
+        `;
+
+        cartela.appendChild(div);
+
+    });
+
 }
 
 function sortear() {
-  if(numeros.length === 75) {
-    alert("Todos os números foram sorteados!");
-    return;
-  }
 
-  let disponiveis = [];
+    if (sorteados.length === 75) {
 
-  for(let i = 1; i <= 75; i++) {
-    if(!numeros.includes(i)) {
-      disponiveis.push(i);
+        alert("Todos os números foram sorteados!");
+
+        return;
     }
-  }
 
-  let numero = disponiveis[
-    Math.floor(Math.random() * disponiveis.length)
-  ];
+    let disponiveis = [];
 
-  numeros.push(numero);
+    for (let numero = 1; numero <= 75; numero++) {
 
-  let letra =
-    numero <= 15 ? "B" :
-    numero <= 30 ? "I" :
-    numero <= 45 ? "N" :
-    numero <= 60 ? "G" : "O";
+        if (!sorteados.includes(numero)) {
+            disponiveis.push(numero);
+        }
 
-  document.getElementById("resultado").textContent =
-    letra + " - " + numero;
+    }
 
-  document.getElementById("letra").textContent =
-    "LETRA " + letra;
+    const indice = Math.floor(
+        Math.random() * disponiveis.length
+    );
 
-  document.getElementById("n" + numero)
-    .classList.add("sorteado");
+    const numero = disponiveis[indice];
 
-  document.getElementById("quantidade").textContent =
-    numeros.length;
+    sorteados.push(numero);
+
+    const coluna = colunas.find(c =>
+        numero >= c.inicio && numero <= c.fim
+    );
+
+    // MOSTRAR SOMENTE LETRA E NÚMERO
+
+    document.getElementById("letraAtual").textContent =
+        coluna.letra + "-" + String(numero).padStart(2, "0");
+
+    // MARCAR NÚMERO NA CARTELA
+
+    document.getElementById("n" + numero)
+        .classList.add("sorteado");
+
+    // ATUALIZAR CONTADOR
+
+    document.getElementById("contador").textContent =
+        "Sorteados: " + sorteados.length + " / 75";
+
 }
 
 function reiniciar() {
-  if(!confirm("Deseja reiniciar o bingo?")) return;
 
-  numeros = [];
+    if (!confirm("Deseja reiniciar o sorteio?")) {
+        return;
+    }
 
-  document.getElementById("resultado").textContent = "---";
-  document.getElementById("letra").textContent = "PREPARE-SE!";
-  document.getElementById("quantidade").textContent = "0";
+    sorteados = [];
 
-  criarPainel();
+    document.getElementById("letraAtual").textContent =
+        "AGUARDANDO SORTEIO";
+
+    document.getElementById("contador").textContent =
+        "Sorteados: 0 / 75";
+
+    criarCartela();
+
 }
 
-criarPainel();
+criarCartela();
+
 </script>
 
 </body>
