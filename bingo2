@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo Show</title>
+<style>
+* {box-sizing:border-box}
+body {
+ margin:0;
+ background:radial-gradient(circle,#25245c,#080b20 75%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ min-height:100vh;
+ padding:20px;
+}
+h1 {
+ font-size:clamp(35px,6vw,65px);
+ color:#ffdf39;
+ text-shadow:0 0 20px #ff9d00;
+ margin:10px;
+}
+.sub {color:#bbb;font-size:17px}
+.painel {
+ max-width:950px;
+ margin:25px auto;
+ padding:25px;
+ border:2px solid #4d4c94;
+ border-radius:25px;
+ background:#ffffff0b;
+ box-shadow:0 0 35px #0008;
+}
+.bola {
+ width:260px;
+ height:260px;
+ margin:20px auto;
+ border-radius:50%;
+ background:linear-gradient(145deg,#fff,#b8b8b8);
+ border:12px solid #ffdc37;
+ color:#17183e;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 0 35px #ffce36;
+}
+.bola .letra {font-size:35px;font-weight:bold}
+.bola .valor {font-size:100px;font-weight:900}
+.animar {animation:pulso .5s ease}
+@keyframes pulso {
+ 0% {transform:scale(.5) rotate(-15deg);opacity:.3}
+ 70% {transform:scale(1.12)}
+ 100% {transform:scale(1);opacity:1}
+}
+button {
+ border:0;
+ border-radius:14px;
+ padding:17px 30px;
+ font-size:20px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:8px;
+}
+#btn {background:#ffdc37;color:#19183e}
+#reset {background:#e94b62;color:white}
+button:hover {filter:brightness(1.15)}
+button:disabled {opacity:.5;cursor:not-allowed}
+.info {font-size:21px;margin:15px}
+.historico {
+ max-width:1100px;
+ margin:25px auto;
+}
+.colunas {
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:10px;
+}
+.coluna {
+ background:#ffffff12;
+ border-radius:12px;
+ padding:12px 5px;
+ min-height:120px;
+}
+.coluna h2 {
+ margin:0 0 12px;
+ font-size:30px;
+}
+.b {color:#ff5d67}
+.i {color:#45b9ff}
+.n {color:#54e49a}
+.g {color:#ffb74a}
+.o {color:#c38aff}
+.numeros {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:6px;
+}
+.mini {
+ background:white;
+ color:#151936;
+ border-radius:50%;
+ width:38px;
+ height:38px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-weight:bold;
+}
+.rodape {color:#777;margin-top:35px}
+@media(max-width:600px) {
+ .colunas {grid-template-columns:repeat(5,1fr);gap:4px}
+ .coluna {padding:8px 2px}
+ .mini {width:30px;height:30px;font-size:12px}
+ .bola {width:210px;height:210px}
+ .bola .valor {font-size:75px}
+ button {font-size:16px;padding:14px}
+}
+</style>
+</head>
+<body>
+
+<h1>★ BINGO SHOW ★</h1>
+<div class="sub">O GRANDE SORTEIO</div>
+
+<div class="painel">
+ <div class="bola" id="bola">
+  <div class="letra" id="letra">BINGO</div>
+  <div class="valor" id="valor">?</div>
+ </div>
+
+ <div class="info">
+  SORTEADOS: <strong id="total">0</strong> / 75
+ </div>
+
+ <button id="btn" onclick="sortear()">🎱 SORTEAR AGORA</button>
+ <button id="reset" onclick="reiniciar()">↻ NOVO JOGO</button>
+ <br>
+ <button onclick="telaCheia()">⛶ TELA CHEIA</button>
+</div>
+
+<div class="historico">
+ <h2>HISTÓRICO DOS NÚMEROS</h2>
+ <div class="colunas">
+  <div class="coluna"><h2 class="b">B</h2><div class="numeros" id="B"></div></div>
+  <div class="coluna"><h2 class="i">I</h2><div class="numeros" id="I"></div></div>
+  <div class="coluna"><h2 class="n">N</h2><div class="numeros" id="N"></div></div>
+  <div class="coluna"><h2 class="g">G</h2><div class="numeros" id="G"></div></div>
+  <div class="coluna"><h2 class="o">O</h2><div class="numeros" id="O"></div></div>
+ </div>
+</div>
+
+<div class="rodape">BINGO SHOW • BOA SORTE A TODOS!</div>
+
+<script>
+let disponiveis = [];
+let sorteados = [];
+
+function iniciar() {
+ disponiveis = Array.from({length:75},(_,i)=>i+1);
+ sorteados = [];
+}
+
+function letra(n) {
+ if(n<=15)return "B";
+ if(n<=30)return "I";
+ if(n<=45)return "N";
+ if(n<=60)return "G";
+ return "O";
+}
+
+function sortear() {
+ if(!disponiveis.length) {
+  alert("Todos os números foram sorteados!");
+  return;
+ }
+
+ let indice=Math.floor(Math.random()*disponiveis.length);
+ let n=disponiveis.splice(indice,1)[0];
+ sorteados.push(n);
+
+ document.getElementById("letra").textContent=letra(n);
+ document.getElementById("valor").textContent=n;
+
+ let bola=document.getElementById("bola");
+ bola.classList.remove("animar");
+ void bola.offsetWidth;
+ bola.classList.add("animar");
+
+ document.getElementById("total").textContent=sorteados.length;
+
+ let mini=document.createElement("div");
+ mini.className="mini";
+ mini.textContent=n;
+ document.getElementById(letra(n)).appendChild(mini);
+
+ document.getElementById("btn").disabled=disponiveis.length===0;
+}
+
+function reiniciar() {
+ if(!confirm("Começar um novo jogo?"))return;
+ iniciar();
+ ["B","I","N","G","O"].forEach(l=>{
+  document.getElementById(l).innerHTML="";
+ });
+ document.getElementById("letra").textContent="BINGO";
+ document.getElementById("valor").textContent="?";
+ document.getElementById("total").textContent="0";
+ document.getElementById("btn").disabled=false;
+}
+
+function telaCheia() {
+ if(!document.fullscreenElement) {
+  document.documentElement.requestFullscreen();
+ } else {
+  document.exitFullscreen();
+ }
+}
+
+iniciar();
+</script>
+</body>
+</html>
